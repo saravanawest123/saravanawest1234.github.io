@@ -1,7 +1,8 @@
 title: "India Daily Job Alerts"
 description: "Daily job openings across India with direct HR contact numbers."
 url: "https://saravanawest1234.github.io"
-baseurl: ""
+baseurl: "https://saravanawest123.github.io"
+baseurl: "/saravanawest1234.github.io"
 
 permalink: /:year/:month/:day/:title/
 
