@@ -1,0 +1,177 @@
+---
+layout: default
+title: Post a New Job
+---
+<div class="card">
+  <h1>➕ Post a New Job Opening</h1>
+  <p style="color:#525252;">Fill in the details below and click <strong>Publish Job Live</strong>. No coding required.</p>
+
+  <details style="background:#f0f4ff; padding:12px; border-radius:6px; margin-bottom:16px;">
+    <summary style="cursor:pointer; font-weight:600;">⚙️ One-Time GitHub Connection Setup (Click to expand)</summary>
+    <p style="font-size:0.9rem; margin-top:8px;">
+      1. Go to GitHub → <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.<br>
+      2. Click <strong>Generate new token</strong>, select your <code>yourusername.github.io</code> repository, and under <strong>Repository permissions → Contents</strong>, choose <strong>Read and write</strong>.<br>
+      3. Paste your GitHub username, repo name, and token below (saved only in your browser):
+    </p>
+    <div style="display:grid; gap:8px; margin-top:8px;">
+      <input type="text" id="ghUser" placeholder="GitHub Username (e.g., rahuljobs)" style="padding:8px;">
+      <input type="text" id="ghRepo" placeholder="Repository Name (e.g., rahuljobs.github.io)" style="padding:8px;">
+      <input type="password" id="ghToken" placeholder="GitHub Personal Access Token (github_pat_...)" style="padding:8px;">
+      <button type="button" onclick="saveConfig()" style="padding:8px; background:#2e7d32; color:#fff; border:none; border-radius:4px; cursor:pointer;">Save Connection Settings</button>
+    </div>
+  </details>
+
+  <form id="jobForm" onsubmit="publishJob(event)" style="display:grid; gap:12px;">
+    <label><strong>Job Opening / Title *</strong>
+      <input type="text" id="title" required placeholder="e.g., Opening for Networking Engineer in Hyderabad" style="width:100%; padding:10px; box-sizing:border-box;">
+    </label>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+      <label><strong>Location (City / Area) *</strong>
+        <input type="text" id="location" required placeholder="e.g., Hyderabad" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+      <label><strong>Category *</strong>
+        <input type="text" id="category" required placeholder="e.g., Networking, IT, Sales, HR" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
+      <label><strong>Number of Openings *</strong>
+        <input type="number" id="openings" required min="1" value="1" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+      <label><strong>Experience Needed *</strong>
+        <input type="text" id="experience" required placeholder="e.g., 0-2 Years / Fresher" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+      <label><strong>Gender Preference *</strong>
+        <select id="gender" style="width:100%; padding:10px; box-sizing:border-box;">
+          <option value="Any (Male / Female)">Any (Male / Female)</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </label>
+      <label><strong>Interview Mode *</strong>
+        <select id="interview_mode" style="width:100%; padding:10px; box-sizing:border-box;">
+          <option value="Walk-in / Face-to-Face">Walk-in / Face-to-Face</option>
+          <option value="Online / Video Call">Online / Video Call</option>
+          <option value="Telephonic">Telephonic</option>
+          <option value="Telephonic + Face-to-Face">Telephonic + Face-to-Face</option>
+        </select>
+      </label>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+      <label><strong>Company / Consultancy Name</strong>
+        <input type="text" id="company" placeholder="e.g., TechNet Solutions" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+      <label><strong>Contact Phone / WhatsApp *</strong>
+        <input type="text" id="contact_phone" required placeholder="e.g., +91-9876543210" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+      <label><strong>Contact Email (Optional)</strong>
+        <input type="email" id="contact_email" placeholder="e.g., hr@example.com" style="width:100%; padding:10px; box-sizing:border-box;">
+      </label>
+    </div>
+
+    <label><strong>Job Description (JD), Skills & Venue/Timing Details *</strong>
+      <textarea id="jd" rows="6" required placeholder="Enter full job description, required skills, salary range, shift timing, and interview address..." style="width:100%; padding:10px; box-sizing:border-box;"></textarea>
+    </label>
+
+    <button type="submit" id="submitBtn" style="padding:14px; background:#0f62fe; color:#fff; font-size:1.05rem; font-weight:600; border:none; border-radius:6px; cursor:pointer;">
+      🚀 Publish Job Live
+    </button>
+  </form>
+
+  <div id="statusMsg" style="margin-top:16px; font-weight:600;"></div>
+</div>
+
+<script>
+  window.onload = function() {
+    document.getElementById('ghUser').value = localStorage.getItem('ghUser') || '';
+    document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || '';
+    document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
+  };
+
+  function saveConfig() {
+    localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
+    localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
+    localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
+    alert('GitHub connection settings saved in your browser!');
+  }
+
+  async function publishJob(e) {
+    e.preventDefault();
+    const user = localStorage.getItem('ghUser');
+    const repo = localStorage.getItem('ghRepo');
+    const token = localStorage.getItem('ghToken');
+    const status = document.getElementById('statusMsg');
+    const btn = document.getElementById('submitBtn');
+
+    if (!user || !repo || !token) {
+      status.style.color = '#d32f2f';
+      status.textContent = '⚠️ Please expand "One-Time GitHub Connection Setup" above and save your GitHub Token first.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Publishing to GitHub...';
+    status.textContent = '';
+
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000;
+    const istDate = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + istOffset);
+    const dateStr = istDate.toISOString().split('T')[0];
+
+    const title = document.getElementById('title').value.trim();
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const fileName = `_posts/${dateStr}-${slug}-${Math.floor(100 + Math.random() * 900)}.md`;
+
+    const fileContent = `---
+title: "${title.replace(/"/g, '\\"')}"
+job_role: "${title.replace(/"/g, '\\"')}"
+company: "${(document.getElementById('company').value.trim() || 'Direct Hiring').replace(/"/g, '\\"')}"
+location: "${document.getElementById('location').value.trim().replace(/"/g, '\\"')}"
+category: "${document.getElementById('category').value.trim().replace(/"/g, '\\"')}"
+openings: "${document.getElementById('openings').value.trim()}"
+experience: "${document.getElementById('experience').value.trim().replace(/"/g, '\\"')}"
+gender: "${document.getElementById('gender').value}"
+interview_mode: "${document.getElementById('interview_mode').value}"
+contact_phone: "${document.getElementById('contact_phone').value.trim()}"
+contact_email: "${document.getElementById('contact_email').value.trim()}"
+---
+
+${document.getElementById('jd').value.trim()}
+`;
+
+    const encodedContent = btoa(unescape(encodeURIComponent(fileContent)));
+
+    try {
+      const response = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/${fileName}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/vnd.github+json'
+        },
+        body: JSON.stringify({
+          message: `New Job Post: ${title}`,
+          content: encodedContent
+        })
+      });
+
+      if (response.ok) {
+        status.style.color = '#2e7d32';
+        status.innerHTML = '✅ Published! Your job will appear live on the homepage within 45–60 seconds.';
+        document.getElementById('jobForm').reset();
+      } else {
+        const err = await response.json();
+        status.style.color = '#d32f2f';
+        status.textContent = `❌ Error: ${err.message}`;
+      }
+    } catch (error) {
+      status.style.color = '#d32f2f';
+      status.textContent = `❌ Network Error: ${error.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚀 Publish Job Live';
+    }
+  }
+</script>

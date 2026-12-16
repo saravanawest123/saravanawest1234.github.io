@@ -1,0 +1,17 @@
+title: "India Daily Job Alerts"
+description: "Daily job openings across India with direct HR contact numbers."
+url: "https://saravanawest1234.github.io"
+baseurl: ""
+
+permalink: /:year/:month/:day/:title/
+
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+defaults:
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "job"

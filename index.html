@@ -1,0 +1,83 @@
+---
+layout: default
+title: Latest Job Openings
+---
+<div class="filters">
+  <input type="text" id="searchInput" placeholder="Search role, skill (e.g., Networking Engineer)..." onkeyup="filterJobs()">
+  <select id="locationFilter" onchange="filterJobs()">
+    <option value="">All Locations</option>
+    {% assign locations = site.posts | map: "location" | uniq | sort %}
+    {% for loc in locations %}
+      {% if loc %}<option value="{{ loc | downcase }}">{{ loc }}</option>{% endif %}
+    {% endfor %}
+  </select>
+  <select id="categoryFilter" onchange="filterJobs()">
+    <option value="">All Categories</option>
+    {% assign categories = site.posts | map: "category" | uniq | sort %}
+    {% for cat in categories %}
+      {% if cat %}<option value="{{ cat | downcase }}">{{ cat }}</option>{% endif %}
+    {% endfor %}
+  </select>
+</div>
+
+{% assign today_str = site.time | date: "%Y-%m-%d" %}
+<h2>🔥 Today's Job Posts ({{ site.time | date: "%d %b %Y" }})</h2>
+<div id="todayJobs">
+  {% assign has_today = false %}
+  {% for post in site.posts %}
+    {% assign post_date = post.date | date: "%Y-%m-%d" %}
+    {% if post_date == today_str %}
+      {% assign has_today = true %}
+      <div class="card job-item" data-title="{{ post.title | downcase }}" data-location="{{ post.location | downcase }}" data-category="{{ post.category | downcase }}">
+        <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+        <p>
+          <span class="badge">📍 {{ post.location }}</span>
+          <span class="badge">💼 {{ post.category }}</span>
+          <span class="badge">👥 Openings: {{ post.openings | default: "1+" }}</span>
+          <span class="badge">🎓 Exp: {{ post.experience | default: "Any" }}</span>
+          <span class="badge">⚧ {{ post.gender | default: "Any" }}</span>
+          <span class="badge">🤝 {{ post.interview_mode | default: "Walk-in" }}</span>
+          <span class="badge" style="background:#e8f5e9; color:#2e7d32;">📞 {{ post.contact_phone }}</span>
+        </p>
+        <p>{{ post.excerpt | strip_html | truncatewords: 30 }}</p>
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% unless has_today %}
+    <p class="card">No jobs posted yet for today. Browse recent openings below!</p>
+  {% endunless %}
+</div>
+
+<h2>📋 All Recent & Previous Openings</h2>
+<div id="allJobs">
+  {% for post in site.posts %}
+    <div class="card job-item" data-title="{{ post.title | downcase }}" data-location="{{ post.location | downcase }}" data-category="{{ post.category | downcase }}">
+      <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+      <p>
+        <span class="badge">📍 {{ post.location }}</span>
+        <span class="badge">💼 {{ post.category }}</span>
+        <span class="badge">👥 Openings: {{ post.openings | default: "1+" }}</span>
+        <span class="badge">🎓 Exp: {{ post.experience | default: "Any" }}</span>
+        <span class="badge">⚧ {{ post.gender | default: "Any" }}</span>
+        <span class="badge">🤝 {{ post.interview_mode | default: "Walk-in" }}</span>
+        <span class="badge">📅 {{ post.date | date: "%d %b %Y" }}</span>
+        <span class="badge" style="background:#e8f5e9; color:#2e7d32;">📞 {{ post.contact_phone }}</span>
+      </p>
+      <p>{{ post.excerpt | strip_html | truncatewords: 30 }}</p>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+function filterJobs() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const loc = document.getElementById('locationFilter').value.toLowerCase();
+  const cat = document.getElementById('categoryFilter').value.toLowerCase();
+  document.querySelectorAll('.job-item').forEach(card => {
+    const matchTitle = card.dataset.title.includes(query);
+    const matchLoc = !loc || card.dataset.location === loc;
+    const matchCat = !cat || card.dataset.category === cat;
+    card.style.display = (matchTitle && matchLoc && matchCat) ? 'block' : 'none';
+  });
+}
+</script>
